@@ -1,0 +1,34 @@
+[project]
+name = "mcp-order-handler"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Khusyal Singh" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "asyncio>=4.0.0",
+    "dotenv>=0.9.9",
+    "fastmcp>=4.1.4",
+    "langchain-google-genai>=4.6.0",
+    "langchain-openai>=1.7.3",
+    "langchain[mcp]>=1.4.7",
+    "uuid>=1.30",
+]
+
+[project.scripts]
+mcp-order-handler = "server:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["main", "client", "database", "langchain_client", "server"]
+package-dir = {"" = "src"}
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.3",
+]

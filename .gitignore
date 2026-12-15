@@ -32,3 +32,4 @@ data/*.db-journal
 .idea/
 .DS_Store
 Thumbs.db
+logs/

@@ -469,6 +469,43 @@ List all orders, then set order 1 to processing.
 Delete order 1 after I confirm it.
 ```
 
+## Run the Web UI
+
+A Streamlit chat interface (`src/app.py`) lets you talk to the same Gemini agent in the browser. The sidebar shows the live orders table, and each answer lists the MCP tool calls the agent made.
+
+Start the MCP server and the UI together in the background (Git Bash):
+
+```bash
+./start.sh
+```
+
+Then open http://localhost:8501. Logs are written to `logs/server.log` and `logs/ui.log`. Stop both with:
+
+```bash
+./stop.sh
+```
+
+To run only the UI in the foreground (with the MCP server already running):
+
+```bash
+uv run streamlit run src/app.py
+```
+
+The port is set in `.streamlit/config.toml` (default `8501`).
+
+### How `app.py` runs
+
+`app.py` has no `main()` function. Streamlit executes the whole script top to bottom, and runs it again on every interaction (sending a message, clicking a button or suggestion). Each run goes through these stages:
+
+1. **Setup:** imports, `load_dotenv()`, `init_db()` and helper function definitions.
+2. **Page layout:** starts at `st.set_page_config(...)`. Initializes session state (chat history and conversation thread ID), then draws the sidebar orders table, the title and the chat history.
+3. **Input:** `st.chat_input(...)` returns the user's message, or `None` when nothing was sent in this run.
+4. **Agent call:** under `if prompt:`, the app calls `asyncio.run(ask_agent(...))`, stores the reply and calls `st.rerun()` to redraw the page with the updated orders.
+
+`ask_agent()` is the core function, equivalent to `main2()` in `langchain_client.py`. It connects to the MCP server, builds the Gemini agent with the MCP tools and sends the prompt. It returns the answer and the list of tool calls shown under each reply. Conversation memory is kept by an `InMemorySaver` checkpointer, keyed by the chat's thread ID.
+
+Because Streamlit apps are started with `streamlit run`, the UI has no script entry in `pyproject.toml`.
+
 ## Security and Operational Notes
 
 - The server is local and does not implement authentication or authorization.
@@ -485,6 +522,8 @@ Delete order 1 after I confirm it.
 src/server.py          FastMCP server, tool definitions, Pydantic models
 src/database.py        SQLite initialization and CRUD operations
 src/langchain_client.py LangChain MCP client and Gemini integration
+src/app.py             Streamlit chat UI for the agent
+start.sh / stop.sh     Start/stop MCP server and UI in the background
 data/orders.db         Persistent SQLite order database
 .mcp.json               VS Code MCP host configuration
 pyproject.toml          Package metadata and dependencies
